@@ -48,7 +48,7 @@ npx skills use Loner1024/skills@tech-diagrams | claude
 | [`deslop`](skills/deslop) | 去掉分支 diff 里 AI 生成的代码噪音：复述代码行的注释、可信路径上的防御性检查、只为绕过类型的 `any` 断言、深层嵌套、与周边代码不一致的写法。 | 无 |
 | [`create-verification-skill`](skills/create-verification-skill) | 给目标仓库生成项目本地的验证 skill：像用户一样驱动真实应用（启动、体检、驱动、取证、清理），播种按功能拆分的验证地图，交付前端到端实跑一遍证明生成物可用。 | 无 |
 | [`writing-for-agents`](skills/writing-for-agents) | 编写和精简 agent 读的文档：skill、`AGENTS.md` / `CLAUDE.md`，或通过指针抵达的文档。覆盖触发词措辞、信息层级、完成标准、leading words 与剪枝，以及 frontmatter 和 model-invoked / user-invoked 的取舍。 | 无 |
-| [`reflect`](skills/reflect) | 对一次编码会话做复盘，复盘对象是 agent 的工作环境：三个独立视角（判断、工具、反向）找持久结论，再由 synthesizer 只留下未来 agent 真会照做的东西，每条按频次 × 代价排序，路由到检查、skill、steering 文件或文档。提案后由用户逐行批准，再落地。 | 无 |
+| [`reflect`](skills/reflect) | 从会话 transcript 里挖出能长期成立的结论，逐条路由到现有 skill 的具体修改：只留未来 agent 真会照做的，skill 该触发却没触发就改描述，检查能强制的进 backlog。先提案，用户批准后再改。 | 无 |
 | [`design-practice`](skills/design-practice) | 代码之外的产品设计工作，六条路由：设计评审、设计系统审计与组件文档、开发交接标注、UX 文案、用户研究计划、访谈与可用性记录的综合分析。搬运 Anthropic 的 design plugin 作为模块。 | 无 |
 | [`nuclear-review`](skills/nuclear-review) | 用最狠的可维护性标准评审 diff：找那步能删掉整层分支、辅助函数和抽象的重构；卡住没有理由的千行文件和到处打补丁的 spaghetti；"测试过了"不构成通过。改自 Cursor 的 `thermo-nuclear-code-quality-review`。 | 无 |
 | [`technical-writing`](skills/technical-writing) | 写出疲惫的工程师一遍就能读懂的文档：先选一种 Diátaxis 文档模式，再落到 Google 开发者文风、STE 指令规则和 Global English。覆盖 README、RFC、设计文档、PR 描述和 commit message。 | 无 |
@@ -57,8 +57,8 @@ npx skills use Loner1024/skills@tech-diagrams | claude
 | [`tdd`](skills/tdd) | 用一个回归测试修 bug：改之前失败，改之后通过。没有便宜的测试路径时直说，而不是硬搭一套昂贵设施。 | 无 |
 | [`correct`](skills/correct) | 把 agent 反复犯的错变成仓库强制的东西：先改架构，再改类型，再加一条错误信息直接说怎么修的 lint，然后补测试，最后才写文档。每条新检查都要在一个真实的历史错误上证明会失败。 | 无 |
 | [`sharpen`](skills/sharpen) | 把一个浅的请求改写成更深的请求，而不是更大的：先回答四个问题——这行的顶级从业者会做什么你没要求的事、他们会从什么原始材料开始、用什么方法和工具、除了你和 agent 之外什么能证明结果对。用 `/sharpen` 手动调用。 | 无 |
-| [`how`](skills/how) | 讲清一个子系统怎么工作：复杂系统拆成 2-4 个探索角度，再合成一份新人可用的说明，含组件、执行流、文件地图和坑。 | 无 |
-| [`why`](skills/why) | 追一段代码为什么长成这样：先钉代码锚点，再查所有可用证据源（git 与 PR、工单、文档、聊天、监控、错误追踪、分析仓库），按五级置信度给出带引用、矛盾和缺口说明的结论。 | 非 git 证据源需要相应 MCP（可选；git 和 `gh` 始终可用） |
+| [`how`](skills/how) | 一次只读探索讲清一个子系统怎么工作：架构、执行流，以及新人能用的心智模型。 | 无 |
+| [`why`](skills/why) | 从记录回答代码为什么长成这样：读引入它的 commit 和 PR 讨论、以及之后的每次改动，引用作者原话，区分推断，并说明记录回答不了什么。 | 无 |
 
 ## tech-diagrams
 
@@ -243,9 +243,9 @@ Anthropic 的 design plugin，六个模块加一个路由入口：设计评审�
 
 ## technical-writing
 
-Diátaxis 决定文档形状，三层句子标准决定用词。一篇文档只用一种模式——教程、操作指南、参考、解释——因为在教程里塞参考表学不到东西，在参考里塞教程会拖慢查阅。三层之上还有三条：一个词不做事的就删；能用短词就用短词；规则把句子改坏了，就换个写法或者别改。
+Diátaxis 决定文档形状，三层句子标准决定用词。一篇文档只用一种模式——教程、操作指南、参考、解释——因为在教程里塞参考表学不到东西，在参考里塞教程会拖慢查阅。三层之上还有五条：一个词不做事的就删；能用短词就用短词；规则把句子改坏了，就换个写法或者别改；写真实的符号、文件、flag 或命令名；用开发者会说出口的词。
 
-句子三层是 Google 开发者文风（第二人称、现在时、条件在前、标题说结论）、STE（一句话一条指令、警告放在步骤前、用命令句）、Global English（only 挨着它修饰的词、this 指代不清就重复名词、不用斜杠和分号）。文末有一个改写示例：三句被动的配置说明压成两句。
+句子三层是 Google 开发者文风（第二人称、现在时、条件在前、标题说结论）、STE（一句话一条指令、警告放在步骤前、用命令句）、Global English（only 挨着它修饰的词、this 指代不清就重复名词、不用斜杠和分号）。
 
 它管的是给人读的文档的结构和句子。`unslop` 管文字里的 AI 痕迹，`writing-for-agents` 管读者是模型的 `SKILL.md` 和 `AGENTS.md`。
 
@@ -279,21 +279,21 @@ Diátaxis 决定文档形状，三层句子标准决定用词。一篇文档只�
 
 多数 prompt 改写是在加范围：更多要求、更多边界、更多产出。这个反过来。动 prompt 之前先答四个问题：这行的顶级从业者会做什么你没要求的事；他们会从什么原始材料开始，而不是别人嚼过的版本；他们会用哪些具体方法和工具；除了 agent 和你自己，什么能证明结果是对的。
 
-第四个问题改变的是活本身：它逼出一个不依赖 agent 自信程度的检查。改写后的 prompt 要的正是这个，同时把属于你的选择留空，不替你定。
+第四个问题改变的是活本身：它逼出一个不依赖 agent 自信程度的检查。改写后的 prompt 要的正是这个：能用实验决定的选择先做原型，再按观察结果推荐；产品和偏好类、实验决定不了的选择留给你。
 
 它交回的是改写后的 prompt，不是任务本身。手动输入 `/sharpen` 调用，不靠模型自己判断。
 
 ## how
 
-`how` 管理解，不管设计。先判断问题大小：单个模块、窄问题，让一个 explainer 边探索边写；跨文件、跨服务的子系统，拆成 2 到 4 个角度，每个 explorer 返回组件、执行流、读过的文件、边界、反直觉的地方和没追下去的问题，再由一个 explainer 合成、回代码核对矛盾。
+`how` 管理解，不管设计。它用一次只读探索读代码并解释，站在刚接手这个子系统的资深工程师角度：架构、执行流，以及足够开始动手的细节。范围不清楚时先说自己的理解再往下走，用户可以纠正。
 
-输出固定五段：Overview、Key Concepts、How It Works、Where Things Live、Gotchas。它要具体的类型和调用，不要"服务委托给客户端"这种抽象说法；图只在流程需要时画。形状对不对归 `codebase-design`，为什么长成这样归 `why`。
+输出是一份能让资深工程师建立完整心智模型的解释。形状对不对归 `codebase-design`，为什么长成这样归 `why`。
 
 ## why
 
-`why` 把代码当成行为的证据，不当成意图的证据。先钉锚点——文件与行号、关键符号、最近提交、PR 号、关联工单——再把可用的证据源映射到七类，每类派一个 investigator：源码历史、工单、长文档、团队聊天、基础设施监控、错误追踪、产品分析仓库。源码历史每次都查；其余六类只在接了对应 MCP 时查，跳过的源要写明原因。
+`why` 从记录回答，不从代码猜。它读引入目标的 commit 和 PR 讨论、以及之后的每次改动；记录太薄时再查工单、文档、聊天和监控。引用作者原话，把自己的推断标成推断，并说明记录回答不了什么。
 
-synthesizer 按五级置信度写：Direct（有人明确写过）、Supported（多条间接证据收敛）、Inferred（你对上下文的解读）、Speculative（薄证据上的猜测）、Unknown（查过但没找到）。每条 Direct 或 Supported 都带引用；来源矛盾就都摆出来，不强行统一；用户问题里带的猜测要被检验，而不是被确认。`epistemics.md` 即使不跑这个 skill 也值得读。
+设计动因、回归、复盘、没有注释的阈值，最后都落到同一个问题：当初做决定的人知道什么，又漏掉了什么。运行时行为归 `how`，改动会破坏什么归 `blast-radius`。
 
 ## 仓库结构
 
@@ -340,8 +340,8 @@ skills/
     references/skill-mechanics.md  frontmatter、调用方式选择、router skill
     agents/openai.yaml           界面元数据：显示名、触发词、不触发词
   reflect/
-    SKILL.md                     入口：七处检查点、三个视角、准入标准、排序后的提案表
-    CREDITS.md · LICENSE         改写 pstack 的 reflect，并入原 retro，MIT
+    SKILL.md                     入口：读 transcript、持久结论、批准门槛
+    CREDITS.md · LICENSE         取自 pstack 的 reflect，MIT
     agents/openai.yaml           界面元数据：显示名、触发词、不触发词
   design-practice/
     SKILL.md                     入口：按手上的产物路由、模块调用规则
@@ -377,13 +377,11 @@ skills/
     CREDITS.md · LICENSE         取自 pstack 的 sharpen，MIT
     agents/openai.yaml           界面元数据：显示名、触发词、不触发词
   how/
-    SKILL.md                     入口：判断问题大小、按角度探索、合成解释
-    references/                  explorer-prompt.md · explainer-prompt.md
+    SKILL.md                     入口：一次只读探索、解释 brief
     CREDITS.md · LICENSE         取自 pstack 的 how，MIT
     agents/openai.yaml           界面元数据：显示名、触发词、不触发词
   why/
-    SKILL.md                     入口：代码锚点、七类证据源、synthesizer
-    references/                  epistemics · investigator 与 synthesizer prompt · 八份取数手册
+    SKILL.md                     入口：commit 与 PR 记录、引用、缺口
     CREDITS.md · LICENSE         取自 pstack 的 why，MIT
     agents/openai.yaml           界面元数据：显示名、触发词、不触发词
 ```

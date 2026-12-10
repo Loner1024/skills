@@ -1,19 +1,17 @@
 # Credits
 
 `reflect` is Lauren Tan's `reflect` skill from [cursor/plugins](https://github.com/cursor/plugins),
-at `pstack/skills/reflect/SKILL.md` (commit `bb68f2365eceafa0cb2d253112f675acf5f144cc`).
+at `pstack/skills/reflect/SKILL.md` (commit `0b46ec399d55f2829e88822998f53b84944837d3`).
 
-This is a rewrite, not a copy. From upstream: the three reviewer lenses (judgment, tooling,
-divergent), the synthesizer's admission criteria, the Accepted / Rejected / Backlog output, the
-approval gate, and the rule that a body edit needs the session to have used that skill. The four
-per-lens prompt files are folded into one section and made portable.
+The body of `SKILL.md` is upstream's except the destination paragraph: Cursor's `plugins/cache/`,
+`.cursor/skills/`, and `~/.cursor/skills/` paths are replaced with portable instructions that point
+at the source directory and tell the user what to reinstall or sync.
 
-Absorbed from this repository's retired `retro` skill: the seven hunting places, severity as
-frequency times cost, the moment / change / payoff / cost contract, the implementation-versus-review
-context argument, and the table of where each change lands.
+Upstream cut `reflect` to one short file with no subagents. This sync takes that cut and drops the
+longer rewrite that had absorbed the retired `retro` skill: the seven hunting places, the severity
+ranking, and the routing table are no longer part of the skill.
 
-Removed from upstream: Cursor's `Task` and model-routing instructions, fixed transcript paths,
-`create-skill` routing, plugin-cache paths, and the devex-tracker assumption. They are replaced
-with portable instructions that name `writing-for-agents` for skill edits.
+The frontmatter keeps `disable-model-invocation` because upstream designs this as a typed command
+(`/reflect`).
 
 MIT license and copyright notice in [LICENSE](LICENSE).

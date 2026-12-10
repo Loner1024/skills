@@ -48,7 +48,7 @@ Update later with `npx skills update -g`, and remove with `npx skills remove <sk
 | [`deslop`](skills/deslop) | Removes AI-generated code slop from a branch diff: comments that restate the line, defensive checks on trusted paths, `any` casts, deep nesting, and patterns that disagree with the surrounding file. | none |
 | [`create-verification-skill`](skills/create-verification-skill) | Generates a project-local verification skill that drives the real app the way a user does — launch, doctor, drive, evidence, cleanup — seeds a per-feature verification map, and proves the generated skill end to end before handing it over. | none |
 | [`writing-for-agents`](skills/writing-for-agents) | Writes and prunes the documents an agent consumes: a skill, an `AGENTS.md` / `CLAUDE.md`, or a doc reached by pointer. Covers trigger wording, information hierarchy, completion criteria, leading words, and pruning, plus frontmatter and model- vs user-invocation. | none |
-| [`reflect`](skills/reflect) | Runs a retrospective on a coding session with the agent's environment as its subject: three independent lenses (judgment, tooling, divergent) find durable findings, a synthesizer keeps only what a future agent would act on, and each accepted row is ranked by frequency times cost and routed to a check, a skill, a steering file, or a doc. Proposes; the user approves rows before any edit lands. | none |
+| [`reflect`](skills/reflect) | Mines the session transcript for durable learnings and routes each to a concrete edit on an existing skill: keeps only findings that will still hold and would change what a future agent does, tunes a description when a skill should have fired, and sends anything a check could enforce to the backlog. Proposes; the user approves before any edit lands. | none |
 | [`design-practice`](skills/design-practice) | Product design around the code, in six routes: critique a screen, audit or document a design system, spec a developer handoff, write or review UX copy, plan user research, synthesize interviews and usability notes. Carries Anthropic's design plugin as modules. | none |
 | [`nuclear-review`](skills/nuclear-review) | Reviews a diff at the harshest maintainability bar: hunts the code-judo restructuring that deletes branches, helpers, and layers; blocks unjustified 1k-line growth and special-case spaghetti; the bar for approval sits above "tests pass". Carried from Cursor's `thermo-nuclear-code-quality-review`. | none |
 | [`technical-writing`](skills/technical-writing) | Writes documentation a tired engineer understands on the first read: picks one Diátaxis mode, then applies Google developer style, STE instruction rules, and Global English. Covers READMEs, RFCs, design docs, PR descriptions, and commit messages. | none |
@@ -57,8 +57,8 @@ Update later with `npx skills update -g`, and remove with `npx skills remove <sk
 | [`tdd`](skills/tdd) | Fixes a bug through a regression test that fails before the change and passes after it, and says when no cheap test path exists instead of building an expensive harness. | none |
 | [`correct`](skills/correct) | Turns a repeated agent mistake into something the repo enforces: architecture first, then types, then a lint whose error names the fix, then a test, and docs last. Proves each new check fails on a real past mistake. | none |
 | [`sharpen`](skills/sharpen) | Rewrites a shallow request into a deeper one without adding scope: four questions about what a top professional would do differently, what raw material they would start from, which methods and tools they would use, and what outside the agent would prove the result right. User-invoked with `/sharpen`. | none |
-| [`how`](skills/how) | Explains how a subsystem works: splits a large system into 2-4 exploration angles, then synthesizes one onboarding-grade account with components, runtime flow, a file map, and gotchas. | none |
-| [`why`](skills/why) | Traces why code is shaped the way it is: anchors the code, searches every available evidence source (git and PRs, tickets, docs, chat, observability, errors, analytics), and reports with five confidence tiers, citations, contradictions, and named gaps. | MCP servers for the non-git sources (optional; git and `gh` always work) |
+| [`how`](skills/how) | Explains how a subsystem works in one read-only pass: architecture, runtime flow, and a working mental model for a senior engineer onboarding onto it. | none |
+| [`why`](skills/why) | Answers why code is shaped this way from the record: reads the commits and PR discussions that introduced it and each later change, cites what the authors wrote, marks inferences, and names what the record does not answer. | none |
 
 ## tech-diagrams
 
@@ -320,9 +320,9 @@ honest by updating the files under `features/`.
 
 ## technical-writing
 
-Diátaxis picks the shape of a document; three sentence standards pick the words. One mode per document — tutorial, how-to, reference, or explanation — because a reference table inside a tutorial teaches nothing and a tutorial inside reference slows a lookup. Above the layers sit three rules: cut every word that does no work, use the short everyday word, and when a rule makes a sentence worse, leave the sentence alone.
+Diátaxis picks the shape of a document; three sentence standards pick the words. One mode per document — tutorial, how-to, reference, or explanation — because a reference table inside a tutorial teaches nothing and a tutorial inside reference slows a lookup. Five rules sit above the layers: cut every word that does no work, use the short everyday word, leave a sentence alone when a rule makes it worse, write the real symbol or command name, and use words a developer would say out loud.
 
-The sentence layers are Google developer style (second person, present tense, condition before instruction, headings that carry the point), STE (one instruction per sentence, warnings before the step they guard, direct commands), and Global English (keep "only" next to what it modifies, repeat the noun instead of a vague "this", no slashes or semicolons). A worked example turns three sentences of passive configuration prose into two.
+The sentence layers are Google developer style (second person, present tense, condition before instruction, headings that carry the point), STE (one instruction per sentence, warnings before the step they guard, direct commands), and Global English (keep "only" next to what it modifies, repeat the noun instead of a vague "this", no slashes or semicolons).
 
 It owns structure and sentence clarity for documents a human reads. `unslop` owns the AI tells in the prose. `writing-for-agents` owns `SKILL.md` and `AGENTS.md`, where the reader is a model.
 
@@ -356,21 +356,21 @@ Two details make it more than advice. Every new check must fail on a real past m
 
 Most prompt rewrites add scope: more requirements, more edge cases, more output. This one goes the other way. Before touching the prompt it answers four questions: what a top professional in the field would do that the request does not ask for, what raw material they would start from instead of the already-digested version, which specific methods and tools they would use, and what outside the agent and the user would show the result is right.
 
-The fourth question changes the work: it names a check that does not depend on the agent's confidence. The rewrite then asks for exactly that, and leaves choices that belong to the user open instead of deciding them.
+The fourth question changes the work: it names a check that does not depend on the agent's confidence. The rewrite then asks for exactly that: prototype any choice an experiment can settle, recommend an option from what it observed, and leave product or preference choices that no experiment can settle to the user.
 
 It returns a rewritten prompt, not the task. It is typed (`/sharpen`), not model-invoked, so it runs when the user decides a request needs more depth.
 
 ## how
 
-`how` answers comprehension, not design. It sizes the question first: a single module gets one explainer that explores and writes in one pass; a subsystem spanning files or services gets two to four explorers, each tracing a different angle and returning components, flow, files read, boundaries, surprises, and open questions. One explainer then reconciles the slices, checks contradictions against the code, and writes the account.
+`how` answers comprehension, not design. It explores the codebase and explains it in one read-only pass, at the level of a senior engineer onboarding onto the subsystem: architecture, runtime flow, and enough detail to start working in it confidently. If the scope is ambiguous, it states its interpretation and proceeds; the user can redirect.
 
-The output is fixed: Overview, Key Concepts, How It Works, Where Things Live, Gotchas. It asks for concrete names and calls rather than abstractions, and for a diagram only when the flow needs one. Whether the shape is right is `codebase-design`; why it got that shape is `why`.
+The output is an explanation a senior engineer can read and walk away with a solid mental model. Whether the shape is right is `codebase-design`; why it got that shape is `why`.
 
 ## why
 
-`why` treats code as evidence of behavior, never of intent. It builds an anchor first — files and line ranges, symbols, recent commits, PR numbers, linked tickets — then maps every available evidence source to one of seven categories and sends one investigator per category: source control, ticket tracker, long-form docs, team chat, infrastructure observability, error tracking, and product analytics. Source control always runs; the other six run when an MCP is connected, and a skipped source is named with its reason.
+`why` answers from the record, not the code. It reads the commits and PR discussions that introduced the target and each later change, and looks further when that trail is thin: tickets, docs, chat, telemetry. It cites what the authors wrote, marks its own inferences as inferences, and says what the record does not answer.
 
-The synthesizer writes in five confidence tiers: Direct (someone wrote it), Supported (several indirect items converge), Inferred (your reading of the context), Speculative (a guess on thin evidence), and Unknown (you looked and could not find out). Every Direct or Supported claim carries a citation; contradictions are shown, not resolved; a hypothesis in the user's question is tested, not confirmed. The epistemics file is worth reading even if you never run the skill.
+A design rationale, a regression, a postmortem, or a threshold with no comment all reduce to the same question: what did the people who made this decision know, and what did they leave out? `how` covers runtime behavior; `blast-radius` covers what a change breaks.
 
 ## Repository layout
 
@@ -417,8 +417,8 @@ skills/
     references/skill-mechanics.md  frontmatter, invocation choice, router skills
     agents/openai.yaml           interface metadata: display name, triggers, not-triggers
   reflect/
-    SKILL.md                     entry point: seven hunting grounds, three lenses, admission rules, ranked table
-    CREDITS.md · LICENSE         rewrote pstack's reflect, absorbed the retired retro skill, MIT
+    SKILL.md                     entry point: transcript mining, durable findings, approval gate
+    CREDITS.md · LICENSE         carried from pstack's reflect, MIT
     agents/openai.yaml           interface metadata: display name, triggers, not-triggers
   design-practice/
     SKILL.md                     entry point: route by artifact, module framing rules
@@ -454,13 +454,11 @@ skills/
     CREDITS.md · LICENSE         carried from pstack's sharpen, MIT
     agents/openai.yaml           interface metadata: display name, triggers, not-triggers
   how/
-    SKILL.md                     entry point: size the question, explorers by angle, explainer
-    references/                  explorer-prompt.md · explainer-prompt.md
+    SKILL.md                     entry point: one read-only pass, explanation brief
     CREDITS.md · LICENSE         carried from pstack's how, MIT
     agents/openai.yaml           interface metadata: display name, triggers, not-triggers
   why/
-    SKILL.md                     entry point: code anchor, seven source categories, synthesizer
-    references/                  epistemics · investigator and synthesizer prompts · eight source playbooks
+    SKILL.md                     entry point: the commit and PR record, citations, named gaps
     CREDITS.md · LICENSE         carried from pstack's why, MIT
     agents/openai.yaml           interface metadata: display name, triggers, not-triggers
 ```

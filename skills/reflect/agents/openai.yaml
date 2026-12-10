@@ -1,6 +1,6 @@
 interface:
   display_name: "Reflect"
-  short_description: "Session retrospective: three lenses, severity-ranked edits, checks before prose"
+  short_description: "Session retrospective: durable learnings routed to skill edits, approval before edits"
   triggers:
     - "reflect"
     - "session retrospective"

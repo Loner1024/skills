@@ -1,6 +1,6 @@
 interface:
   display_name: "How"
-  short_description: "Explain how a subsystem works: explorers by angle, one synthesized onboarding model"
+  short_description: "Explain how a subsystem works in one read-only pass: architecture, runtime flow, mental model"
   triggers:
     - "how does this work"
     - "how does X work"
