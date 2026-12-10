@@ -1,0 +1,11 @@
+interface:
+  display_name: "Automate me"
+  short_description: "Turn repeated steering into a small personal working mode"
+  triggers:
+    - "automate-me"
+    - "create my working-mode skill"
+    - "update my mode from recent conversations"
+  not_triggers:
+    - "recap this task's status"
+    - "reflect on this one conversation"
+    - "create a task-specific verification skill"

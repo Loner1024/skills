@@ -1,0 +1,10 @@
+interface:
+  display_name: "Loner mode"
+  short_description: "Own unfinished work through real user acceptance"
+  triggers:
+    - "loner-mode"
+    - "use Loner's working mode"
+  not_triggers:
+    - "change my account-wide default mode"
+    - "summarize recent work without continuing it"
+    - "start an unattended recurring schedule"

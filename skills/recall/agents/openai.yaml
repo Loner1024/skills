@@ -1,0 +1,11 @@
+interface:
+  display_name: "Recall"
+  short_description: "Recover the evidence and resume point of earlier work"
+  triggers:
+    - "recall my work"
+    - "where did we leave off"
+    - "接手之前的工作"
+  not_triggers:
+    - "continue the known next step in this conversation"
+    - "explain why this code was designed this way"
+    - "turn my preferences into a personal mode"

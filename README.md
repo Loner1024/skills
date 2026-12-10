@@ -59,6 +59,9 @@ Update later with `npx skills update -g`, and remove with `npx skills remove <sk
 | [`sharpen`](skills/sharpen) | Rewrites a shallow request into a deeper one without adding scope: four questions about what a top professional would do differently, what raw material they would start from, which methods and tools they would use, and what outside the agent would prove the result right. User-invoked with `/sharpen`. | none |
 | [`how`](skills/how) | Explains how a subsystem works in one read-only pass: architecture, runtime flow, and a working mental model for a senior engineer onboarding onto it. | none |
 | [`why`](skills/why) | Answers why code is shaped this way from the record: reads the commits and PR discussions that introduced it and each later change, cites what the authors wrote, marks inferences, and names what the record does not answer. | none |
+| [`automate-me`](skills/automate-me) | Creates or updates a personal mode from repeated corrections across scoped conversations, checks counterexamples and existing rules, and keeps private evidence out of the published skill. User-invoked. | Conversation history tools or supplied transcripts |
+| [`recall`](skills/recall) | Recovers decisions, failed attempts, ownership, and the next action when resuming work with missing context. Checks claims against current evidence without restarting completed work. | Conversation history tools or supplied handoff |
+| [`loner-mode`](skills/loner-mode) | Keeps ownership of unfinished outcomes after partial results, separates blocked work from independent work, and checks each requested user entry point. Opt-in coordination mode, not a background scheduler. | none; uses available project verification tools |
 
 ## tech-diagrams
 
@@ -372,6 +375,24 @@ The output is an explanation a senior engineer can read and walk away with a sol
 
 A design rationale, a regression, a postmortem, or a threshold with no comment all reduce to the same question: what did the people who made this decision know, and what did they leave out? `how` covers runtime behavior; `blast-radius` covers what a change breaks.
 
+## automate-me
+
+`/automate-me` turns repeated steering into a small personal working mode. It compares corrections across scoped conversations, looks for counterexamples, and checks existing guidance before proposing another rule. A project-specific fix stays in the project; a checkable mistake belongs in a check. Unlike `reflect`, which improves skills from one session, this skill maintains a personal mode across sessions.
+
+The adaptation supports Amp thread search and readers, with supplied transcripts as a fallback. It does not require parallel agents, a questionnaire, or automatic publishing. Private evidence stays in the conversation, outside the public skill source.
+
+## recall
+
+`recall` reconstructs the state needed to resume work: decisions, failed attempts, code location, unfinished outcomes, and scoped approvals. It follows relevant evidence rather than querying every connected service. Historical reports guide the lookup; current evidence determines what remains true.
+
+It can load when a handoff lacks context, but skips history mining when the current conversation already has the next step. A catch-up request returns a brief; a resume request continues the authorized work. It changes no account settings and grants no new publishing rights.
+
+## loner-mode
+
+`/loner-mode` is the maintainer's opt-in coordination mode. After each partial result, it compares the evidence with the user's acceptance checks and continues unfinished authorized work. It preserves independent progress when one task is blocked and keeps one owner responsible for integration.
+
+It complements code-quality modes rather than replacing them. Available specialist skills retain their own responsibilities. Live acceptance distinguishes the candidate from the installed version and checks each requested entry point. The mode uses the host's wait and event tools; it cannot wake a sleeping thread by itself or authorize a deployment.
+
 ## Repository layout
 
 ```
@@ -460,6 +481,18 @@ skills/
   why/
     SKILL.md                     entry point: the commit and PR record, citations, named gaps
     CREDITS.md · LICENSE         carried from pstack's why, MIT
+    agents/openai.yaml           interface metadata: display name, triggers, not-triggers
+  automate-me/
+    SKILL.md                     entry point: scoped evidence, existing rules, personal mode edits
+    CREDITS.md · LICENSE         adapted from pstack's automate-me, MIT
+    agents/openai.yaml           interface metadata: display name, triggers, not-triggers
+  recall/
+    SKILL.md                     entry point: history, current evidence, resume point
+    CREDITS.md · LICENSE         adapted from pstack's recall and session pickup, MIT
+    agents/openai.yaml           interface metadata: display name, triggers, not-triggers
+  loner-mode/
+    SKILL.md                     entry point: continuity, blocker diagnosis, user acceptance
+    CREDITS.md · LICENSE         adapts pstack's autonomous run and session pickup, MIT
     agents/openai.yaml           interface metadata: display name, triggers, not-triggers
 ```
 
