@@ -5,32 +5,32 @@ description: |
   theme, color, typography, spacing, motion, responsive behavior, cutting motion that no longer
   earns its place, or a design review. Load it even
   if you think you know it; the file is the source of truth. It routes to the module that owns the
-  job (polish, motion, gesture, review, performance, mobile).
+  job (polish, motion, gesture, review, performance, layout stability, UI research, mobile).
   Also load when the user says 重做前端 / 改版 / 界面 / 页面 / 样式 / 主题 / 浅色 / 深色 / 配色 /
   排版 / 间距 / 太丑 / 太挤 / 看着不对 / 加动效 / 动画 / 动效太多 / 动画太多 / 交互 / 手机端 / dashboard / 后台 /
-  组件 / 设计评审.
+  组件 / 设计评审 / 页面跳动 / 布局偏移 / 动画打断 / 界面调研.
   Not for backend, API, data-fetching, or state-management work on its own; load it for the UI layer
   of a full-stack task. Not for critiquing a screenshot, mockup, or design system that has no code
   behind it (design-practice).
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Web design engineering
 
-One entry point, seventeen modules. This file does one thing: classify the job and route to the
+One entry point, twenty modules. This file does one thing: classify the job and route to the
 module that owns it. The modules carry the standards, and they are
 [Emil Kowalski's design-engineering skill set](https://github.com/emilkowalski/skills), carried
 verbatim under `modules/` — the entry point adds routing and overrides nothing.
 
 ## Initial Response
 
-When this skill is first invoked without a specific question, respond only with:
+If the user runs this skill on its own, with no request attached, reply only with:
 
 > I'm ready to design and build web interfaces with you — design, motion, review, or platform
 > fixes. What are we working on?
 
-Do not provide any other information until the user asks a question.
+Otherwise, start on the request.
 
 ## How to dispatch
 
@@ -65,6 +65,7 @@ Do not provide any other information until the user asks a question.
 
 | The user wants | Module | Comes back |
 | --- | --- | --- |
+| Research how the best products solve a UI problem — references, prior art, "how do the best apps do this?", or a handoff prompt | [`ui-research`](modules/ui-research/MODULE.md) | One recommendation with exact values, or a handoff prompt |
 | Build or change a piece of UI — a page, a component, a polish pass | [`emil-design-eng`](modules/emil-design-eng/MODULE.md) | Design decisions plus implementation at the house bar |
 | Add or change motion on a named component — animate it, build a transition | [`animate`](modules/animate/MODULE.md) | Implementation: tool, properties, curve, duration, reduced motion |
 | Several elements move together — a staggered list, a hero entrance, a view swap | [`choreograph`](modules/choreograph/MODULE.md) | What moves, in what order, how much overlap, what stays still |
@@ -91,6 +92,8 @@ Do not provide any other information until the user asks a question.
 | --- | --- | --- |
 | Motion drops frames, stutters, feels janky | [`animation-performance`](modules/animation-performance/MODULE.md) | The named cause plus the fix, and what still needs a real device |
 | The same, in a React Native or Expo app — `animation-performance` is web-only | [`animate-expo`](modules/animate-expo/MODULE.md) | Reanimated and Gesture Handler implementation |
+| An animation jumps, restarts, ignores clicks, or can't be closed while it's opening | [`interrupt-ui`](modules/interrupt-ui/MODULE.md) | What breaks when interrupted, the cause, the fix |
+| Content jumps while loading or after a click — layout shift, CLS, late fonts, images, or data | [`fix-layout-shift`](modules/fix-layout-shift/MODULE.md) | Causes ranked by severity, fixes with before/after videos |
 | A web app feels wrong on a phone | [`mobile-native`](modules/mobile-native/MODULE.md) | Symptom → fix, across the platform layer |
 
 ### Foundations
@@ -112,7 +115,8 @@ where the two disagree.
 
 One module owns the job; the others inform it. The sequences that come up most:
 
-- **A new page or feature** — `emil-design-eng` for the design decisions, then `animate` when the
+- **A new page or feature** — `ui-research` when the user wants references or a researched direction
+  before building, then `emil-design-eng` for the design decisions, then `animate` when the
   page has a motion moment worth building, `choreograph` once several elements move together, and
   `gestures` when the feature has a drag or a sheet. `pick-ui-library` only when the user asks for a
   library pick or `animate` hands off to it; `break-ui` as an offer before shipping, not a step;
@@ -121,6 +125,10 @@ One module owns the job; the others inform it. The sequences that come up most:
   `choreograph` when several elements move together, `gestures` when the finger is involved,
   `animation-performance` when it drops frames; `review-animations` only when the user asks for a
   critique. Different questions; do not substitute one for another.
+- **Content moves or an animation breaks mid-interaction** — `fix-layout-shift` when content moves
+  without the user asking (late fonts, images, data, banners); `interrupt-ui` when an animation
+  jumps, restarts, or blocks clicks when triggered quickly; `animation-performance` when frames
+  drop.
 - **A codebase-wide motion pass** — `improve-animations` when motion should stay and needs fixing,
   `remove-animations` when the diagnosis is too much motion. Once `improve-animations` has written
   the plans, use its own `execute <plan>` variant, which dispatches the executor and reviews the
@@ -134,9 +142,11 @@ These are defaults, not a pipeline: a module's own invocation variants and hando
 module is loaded only when its turn comes.
 
 When two modules claim the same job, the specialist wins: `animation-performance` over
-`emil-design-eng` on jank, `review-animations` over `animate` on a critique, `choreograph` over
-`animate` when several elements share an event, `gestures` over `animate` when a finger drives it,
-and `remove-animations` over `improve-animations` when the fix is subtraction.
+`emil-design-eng` on jank, `fix-layout-shift` over `emil-design-eng` on content that jumps,
+`interrupt-ui` over `animate` when an animation breaks on interruption, `review-animations` over
+`animate` on a critique, `choreograph` over `animate` when several elements share an event,
+`gestures` over `animate` when a finger drives it, and `remove-animations` over
+`improve-animations` when the fix is subtraction.
 
 ## With design-practice
 
@@ -171,7 +181,7 @@ Four mechanical changes keep the single entry point single and the skill loadabl
 it:
 
 - each module's `SKILL.md` is renamed `MODULE.md` — agents discover any file named `SKILL.md` as a
-  skill of its own, which would turn one entry point into eighteen;
+  skill of its own, which would turn one entry point into twenty-one;
 - the module-internal references to that filename were updated to match;
 - the upstream `LICENSE` gains a `.txt` extension, so every file in the skill has one;
 - the two literal U+FFFD characters in `break-ui` are written as the escape `\uFFFD`. Upstream uses
